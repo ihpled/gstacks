@@ -338,9 +338,9 @@ export const StackDockItem = GObject.registerClass({
 
         // Layer specs from front (0) to back (2)
         const specs = [
-            { scale: 0.84, dx: 0, dy: Math.round(size * 0.08), angle: 0, opacity: 255 },
-            { scale: 0.78, dx: Math.round(size * 0.05), dy: Math.round(-size * 0.02), angle: 6, opacity: 235 },
-            { scale: 0.72, dx: Math.round(-size * 0.06), dy: Math.round(-size * 0.09), angle: -7, opacity: 210 },
+            { scale: 0.84, dx: 0, dy: count > 1 ? 0.03 : 0, angle: 0, opacity: 255 },
+            { scale: 0.78, dx: 0.05, dy: -0.04, angle: 6, opacity: 235 },
+            { scale: 0.72, dx: -0.06, dy: -0.10, angle: -7, opacity: 210 },
         ];
 
         // Add back-to-front so index 0 (newest/first item) sits cleanly on top
@@ -348,8 +348,8 @@ export const StackDockItem = GObject.registerClass({
             const entry = topEntries[i];
             const spec = specs[i];
             const cardSize = Math.max(18, Math.round(size * spec.scale));
-            const x = Math.round((size - cardSize) / 2 + spec.dx);
-            const y = Math.round((size - cardSize) / 2 + spec.dy);
+            const x = Math.round((size - cardSize) / 2 + size * spec.dx);
+            const y = Math.round((size - cardSize) / 2 + size * spec.dy);
 
             const smoothCard = createSmoothCard({
                 size: cardSize,
