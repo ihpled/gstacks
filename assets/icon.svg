@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="512" height="512">
+  <defs>
+    <!-- Soft layered drop shadows -->
+    <filter id="cardShadow" x="-25%" y="-25%" width="150%" height="150%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#000000" flood-opacity="0.22"/>
+    </filter>
+    <filter id="photoShadow" x="-25%" y="-25%" width="150%" height="150%">
+      <feDropShadow dx="-1" dy="3" stdDeviation="3.5" flood-color="#000000" flood-opacity="0.26"/>
+    </filter>
+    <filter id="folderShadow" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="4" stdDeviation="3.8" flood-color="#000000" flood-opacity="0.28"/>
+    </filter>
+    <filter id="flapShadow" x="-15%" y="-20%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="-1.5" stdDeviation="2" flood-color="#0b2e5e" flood-opacity="0.28"/>
+    </filter>
+
+    <!-- Document card gradient -->
+    <linearGradient id="docBg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#e5e3df"/>
+    </linearGradient>
+
+    <!-- Photo frame gradient -->
+    <linearGradient id="photoFrameBg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#eceae6"/>
+    </linearGradient>
+
+    <!-- Photo sky gradient -->
+    <linearGradient id="skyGrad" x1="0.1" y1="0" x2="0.85" y2="1">
+      <stop offset="0%" stop-color="#4e9ae6"/>
+      <stop offset="52%" stop-color="#5cc0c4"/>
+      <stop offset="100%" stop-color="#9be0cf"/>
+    </linearGradient>
+
+    <!-- Mountain gradients -->
+    <linearGradient id="mtnFront" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f7fcfd" stop-opacity="0.96"/>
+      <stop offset="100%" stop-color="#cbe7ee" stop-opacity="0.92"/>
+    </linearGradient>
+    <linearGradient id="mtnBack" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#daf1f4" stop-opacity="0.82"/>
+      <stop offset="100%" stop-color="#a2d6df" stop-opacity="0.85"/>
+    </linearGradient>
+
+    <!-- GNOME Adwaita Folder gradients -->
+    <linearGradient id="folderBackGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3a86e0"/>
+      <stop offset="100%" stop-color="#1c68c9"/>
+    </linearGradient>
+    <linearGradient id="folderFrontGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#69a7ee"/>
+      <stop offset="18%" stop-color="#4b93e6"/>
+      <stop offset="100%" stop-color="#2b76d4"/>
+    </linearGradient>
+    <linearGradient id="folderRimGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1d65c1"/>
+      <stop offset="100%" stop-color="#154d99"/>
+    </linearGradient>
+    <linearGradient id="topGloss" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.30"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+
+    <!-- Clip for inner photo image -->
+    <clipPath id="photoClip">
+      <rect x="61.5" y="29.5" width="41" height="35" rx="3.5" ry="3.5"/>
+    </clipPath>
+  </defs>
+
+  <!-- 1. Back-left tilted Document Card -->
+  <g transform="rotate(-13 46 56)" filter="url(#cardShadow)">
+    <rect x="22" y="18" width="46" height="58" rx="6.5" ry="6.5"
+          fill="url(#docBg)" stroke="#000000" stroke-opacity="0.14" stroke-width="1"/>
+    <!-- Subtle document text lines -->
+    <rect x="30" y="29" width="24" height="3.8" rx="1.9" fill="#b4b7be"/>
+    <rect x="30" y="37.5" width="30" height="3.8" rx="1.9" fill="#c4c7cd"/>
+    <rect x="30" y="46" width="26" height="3.8" rx="1.9" fill="#c4c7cd"/>
+    <rect x="30" y="54.5" width="18" height="3.8" rx="1.9" fill="#cfd2d7"/>
+  </g>
+
+  <!-- 2. Middle-right tilted Photo Preview Card -->
+  <g transform="rotate(11 82 54)" filter="url(#photoShadow)">
+    <rect x="57" y="25" width="50" height="52" rx="6.5" ry="6.5"
+          fill="url(#photoFrameBg)" stroke="#000000" stroke-opacity="0.14" stroke-width="1"/>
+    <!-- Photo viewport -->
+    <g clip-path="url(#photoClip)">
+      <rect x="61.5" y="29.5" width="41" height="35" fill="url(#skyGrad)"/>
+      <!-- Sun -->
+      <circle cx="91.5" cy="40" r="4.3" fill="#edf7ff" fill-opacity="0.92"/>
+      <!-- Back right mountain -->
+      <path d="M 79 65 L 93 48.5 Q 94.5 46.8 96 48.5 L 106 65 Z" fill="url(#mtnBack)"/>
+      <!-- Front left mountain -->
+      <path d="M 59 65 L 74.5 44.5 Q 76.2 42.3 78 44.5 L 95 65 Z" fill="url(#mtnFront)"/>
+    </g>
+    <!-- Inner subtle viewport border -->
+    <rect x="61.5" y="29.5" width="41" height="35" rx="3.5" ry="3.5"
+          fill="none" stroke="#000000" stroke-opacity="0.08" stroke-width="0.75"/>
+  </g>
+
+  <!-- 3. Front GNOME Adwaita Blue Folder -->
+  <g filter="url(#folderShadow)">
+    <!-- Back plate + folder tab -->
+    <path d="M 22 51
+             H 47
+             C 51.5 51 53.5 54 56 57
+             C 57.8 59.2 59.5 60 63 60
+             H 106
+             A 7 7 0 0 1 113 67
+             V 105
+             A 8 8 0 0 1 105 113
+             H 23
+             A 8 8 0 0 1 15 105
+             V 58
+             A 7 7 0 0 1 22 51 Z"
+          fill="url(#folderBackGrad)"/>
+
+    <!-- Subtle top highlight on tab -->
+    <path d="M 22 51.75 H 46.8 C 51 51.75 53 54.4 55.4 57.3 C 57.3 59.6 59.2 60.6 63 60.6 H 105.8"
+          fill="none" stroke="#ffffff" stroke-opacity="0.32" stroke-width="1.2" stroke-linecap="round"/>
+
+    <!-- 3D bottom bevel/rim (Adwaita tactile base) -->
+    <rect x="15" y="65" width="98" height="49" rx="8" ry="8" fill="url(#folderRimGrad)"/>
+
+    <!-- Front flap -->
+    <g filter="url(#flapShadow)">
+      <rect x="15" y="62.5" width="98" height="47.5" rx="7.5" ry="7.5" fill="url(#folderFrontGrad)"/>
+    </g>
+
+    <!-- Crisp top inner specular highlight on front flap -->
+    <path d="M 22.5 63.1 H 105.5 A 6.9 6.9 0 0 1 112.4 70 V 71.2 A 6.9 6.9 0 0 0 105.5 64.3 H 22.5 A 6.9 6.9 0 0 0 15.6 71.2 V 70 A 6.9 6.9 0 0 1 22.5 63.1 Z"
+          fill="url(#topGloss)"/>
+
+    <!-- Subtle outer outline for crispness on all themes -->
+    <rect x="15.4" y="62.9" width="97.2" height="50.7" rx="7.6" ry="7.6"
+          fill="none" stroke="#0d3b78" stroke-opacity="0.22" stroke-width="0.8"/>
+  </g>
+</svg>

@@ -1,8 +1,18 @@
-# GStacks
+<p align="center">
+  <img src="assets/icon-128.png" alt="GStacks Icon" width="96" />
+</p>
 
-**macOS-style Folder Stacks for GNOME Dash to Dock** (`gstacks@mcast.gnomext.com`).
+<h1 align="center">GStacks</h1>
+
+<p align="center">
+  <strong>macOS-style Folder Stacks for GNOME Dash to Dock</strong> (<code>gstacks@mcast.gnomext.com</code>)
+</p>
 
 Pin any folder (`Downloads`, `Documents`, `Pictures`, project folders, …) directly into **Dash to Dock** or **Ubuntu Dock** as an interactive Stack with live folder monitoring, layered stack preview icons, async thumbnails, Quick Look, keyboard navigation, and bidirectional Drag & Drop.
+
+<p align="center">
+  <img src="assets/screenshot.png" alt="GStacks Fan view in GNOME Dash to Dock" width="780" />
+</p>
 
 ## Features
 
