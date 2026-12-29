@@ -1,0 +1,20 @@
+{
+  "name": "GStacks",
+  "description": "macOS-style Stacks for GNOME Dash to Dock. Pin folders directly to your dock with live Fan, Grid, and List views, stacked folder preview icons, async thumbnails, and subfolder browsing.",
+  "uuid": "gstacks@mcast.gnomext.com",
+  "gettext-domain": "gstacks",
+  "donations": {
+    "paypal": "MCastaldo"
+  },
+  "settings-schema": "org.gnome.shell.extensions.gstacks",
+  "shell-version": [
+    "45",
+    "46",
+    "47",
+    "48",
+    "49",
+    "50",
+    "51"
+  ],
+  "url": "https://github.com/ihpled/gstacks"
+}

@@ -1,0 +1,349 @@
+# Italian translation for GStacks.
+# Copyright (C) 2026 Mauro Castaldo
+# This file is distributed under the same license as the GStacks package.
+msgid ""
+msgstr ""
+"Project-Id-Version: gstacks\n"
+"POT-Creation-Date: 2026-12-24 02:45+0100\n"
+"PO-Revision-Date: 2026-12-24 02:45+0100\n"
+"Last-Translator: Mauro Castaldo\n"
+"Language-Team: Italian\n"
+"Language: it\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: src/stackIcon.js
+msgid "Sort by"
+msgstr "Ordina per"
+
+msgid "Name"
+msgstr "Nome"
+
+msgid "Date Modified"
+msgstr "Data di modifica"
+
+msgid "Date Added"
+msgstr "Data di aggiunta"
+
+msgid "Kind"
+msgstr "Tipo"
+
+msgid "Reverse Order"
+msgstr "Ordine inverso"
+
+msgid "Display as"
+msgstr "Mostra come"
+
+msgid "Stack"
+msgstr "Pila"
+
+msgid "Folder"
+msgstr "Cartella"
+
+msgid "View content as"
+msgstr "Visualizza contenuto come"
+
+msgid "Automatic"
+msgstr "Automatico"
+
+msgid "Fan"
+msgstr "Ventaglio"
+
+msgid "Grid"
+msgstr "Griglia"
+
+msgid "List"
+msgstr "Elenco"
+
+msgid "Open in Files"
+msgstr "Apri in File"
+
+msgid "GStacks Preferences…"
+msgstr "Preferenze di GStacks…"
+
+#: src/stackViews.js
+msgid "Open"
+msgstr "Apri"
+
+msgid "Quick Look"
+msgstr "Anteprima rapida"
+
+msgid "Show in Files"
+msgstr "Mostra in File"
+
+msgid "Copy Path"
+msgstr "Copia percorso"
+
+msgid "Move to Trash"
+msgstr "Sposta nel Cestino"
+
+msgid "Filter files"
+msgstr "Filtra file"
+
+msgid "Fan view"
+msgstr "Vista Ventaglio"
+
+msgid "Grid view"
+msgstr "Vista Griglia"
+
+msgid "List view"
+msgstr "Vista Elenco"
+
+msgid "Type to filter…"
+msgstr "Digita per filtrare…"
+
+msgid "Loading…"
+msgstr "Caricamento…"
+
+msgid "Unable to open folder: %s"
+msgstr "Impossibile aprire la cartella: %s"
+
+msgid "No matches for \"%s\""
+msgstr "Nessun risultato per «%s»"
+
+msgid "Folder is empty"
+msgstr "La cartella è vuota"
+
+msgid "1 match — Open in Files"
+msgstr "1 risultato — Apri in File"
+
+msgid "%d matches — Open in Files"
+msgstr "%d risultati — Apri in File"
+
+msgid "Show %d more in Files (%d total)"
+msgstr "Mostra altri %d in File (%d totali)"
+
+msgid "Open in Files (%d)"
+msgstr "Apri in File (%d)"
+
+msgid "Empty — Open in Files"
+msgstr "Vuota — Apri in File"
+
+msgid "%d more in Files…"
+msgstr "Altri %d in File…"
+
+msgid "Open \"%s\" in Files"
+msgstr "Apri «%s» in File"
+
+msgid "Switch to Grid view"
+msgstr "Passa alla vista Griglia"
+
+#: src/fileActions.js src/dbusBridge.js
+msgid "Hold Ctrl to copy here"
+msgstr "Tieni Ctrl per copiare qui"
+
+msgid "Copy to %s"
+msgstr "Copia in %s"
+
+msgid "Move to %s"
+msgstr "Sposta in %s"
+
+msgid "Already on Desktop (Ctrl to copy)"
+msgstr "Già sulla Scrivania (Ctrl per copiare)"
+
+msgid "Copy to Desktop"
+msgstr "Copia sulla Scrivania"
+
+msgid "Move to Desktop"
+msgstr "Sposta sulla Scrivania"
+
+msgid "Desktop"
+msgstr "Scrivania"
+
+msgid "Already in %s (Ctrl to copy)"
+msgstr "Già in %s (Ctrl per copiare)"
+
+msgid "Drop on Desktop, Files, Stack, or Trash"
+msgstr "Rilascia su Scrivania, File, Stack o Cestino"
+
+msgid "Moved \"%s\" to Trash"
+msgstr "«%s» spostato nel Cestino"
+
+msgid "Moved %d items to Trash"
+msgstr "%d elementi spostati nel Cestino"
+
+msgid "Copied \"%s\" to %s"
+msgstr "«%s» copiato in %s"
+
+msgid "Moved \"%s\" to %s"
+msgstr "«%s» spostato in %s"
+
+msgid "Copied %d items to %s"
+msgstr "%d elementi copiati in %s"
+
+msgid "Moved %d items to %s"
+msgstr "%d elementi spostati in %s"
+
+msgid "Transfer failed: %s"
+msgstr "Trasferimento non riuscito: %s"
+
+#: src/prefs.js
+msgid "Stacks"
+msgstr "Stack"
+
+msgid "Dash to Dock is not active"
+msgstr "Dash to Dock non è attivo"
+
+msgid "GStacks integrates directly into Dash to Dock or Ubuntu Dock. Enable Dash to Dock to see your pinned stacks."
+msgstr "GStacks si integra direttamente in Dash to Dock o Ubuntu Dock. Abilita Dash to Dock per visualizzare gli stack fissati."
+
+msgid "Automatic (Fan → Grid)"
+msgstr "Automatico (Ventaglio → Griglia)"
+
+msgid "Stack (Layered Preview)"
+msgstr "Pila (Anteprima sovrapposta)"
+
+msgid "Folder Icon"
+msgstr "Icona cartella"
+
+msgid "Pinned Folder Stacks"
+msgstr "Cartelle fissate come Stack"
+
+msgid "Add folders to display as interactive macOS-style stacks inside Dash to Dock."
+msgstr "Aggiungi cartelle da mostrare come stack interattivi in stile macOS dentro Dash to Dock."
+
+msgid "Add Folder"
+msgstr "Aggiungi cartella"
+
+msgid "Choose Folder for Stack"
+msgstr "Scegli cartella per lo Stack"
+
+msgid "No stacks configured"
+msgstr "Nessuno stack configurato"
+
+msgid "Click \"Add Folder\" to pin your first folder stack to Dash to Dock."
+msgstr "Clicca «Aggiungi cartella» per fissare il tuo primo stack in Dash to Dock."
+
+msgid "Move stack up"
+msgstr "Sposta stack in su"
+
+msgid "Move stack down"
+msgstr "Sposta stack in giù"
+
+msgid "Remove stack"
+msgstr "Rimuovi stack"
+
+msgid "Choose…"
+msgstr "Scegli…"
+
+msgid "Custom Label (optional)"
+msgstr "Etichetta personalizzata (opzionale)"
+
+msgid "Dock Icon Style"
+msgstr "Stile icona nel dock"
+
+msgid "Show Item Count Badge"
+msgstr "Mostra badge contatore"
+
+msgid "Display a small counter badge on the dock icon"
+msgstr "Mostra un piccolo badge numerico sull'icona nel dock"
+
+msgid "Custom Folder Icon (name or image path)"
+msgstr "Icona cartella personalizzata (nome o percorso immagine)"
+
+msgid "Choose custom icon image"
+msgstr "Scegli immagine icona personalizzata"
+
+msgid "Choose Custom Icon Image"
+msgstr "Scegli immagine per l'icona"
+
+msgid "Images (PNG, SVG, WebP)"
+msgstr "Immagini (PNG, SVG, WebP)"
+
+msgid "Reset to default folder icon"
+msgstr "Ripristina icona cartella predefinita"
+
+msgid "View Content As"
+msgstr "Visualizza contenuto come"
+
+msgid "Sort By"
+msgstr "Ordina per"
+
+msgid "Reverse Sort Order"
+msgstr "Inverti ordinamento"
+
+msgid "Newest / Z–A first when enabled"
+msgstr "Più recenti / Z–A per primi se abilitato"
+
+msgid "Show Hidden Files"
+msgstr "Mostra file nascosti"
+
+msgid "Max Items (Grid & List)"
+msgstr "Elementi massimi (Griglia ed Elenco)"
+
+msgid "Max Items in Fan View"
+msgstr "Elementi massimi in vista Ventaglio"
+
+msgid "In Automatic mode, switches to Grid above this count"
+msgstr "In modalità Automatica passa a Griglia oltre questo numero"
+
+msgid "Appearance"
+msgstr "Aspetto"
+
+msgid "Dash to Dock Integration"
+msgstr "Integrazione con Dash to Dock"
+
+msgid "Position in Dock"
+msgstr "Posizione nel dock"
+
+msgid "Place folder stacks at the end (macOS style) or at the start of the dock"
+msgstr "Posiziona gli stack alla fine (stile macOS) o all'inizio del dock"
+
+msgid "End (After Apps)"
+msgstr "Fine (dopo le app)"
+
+msgid "Start (Before Apps)"
+msgstr "Inizio (prima delle app)"
+
+msgid "Show Separator"
+msgstr "Mostra separatore"
+
+msgid "Display a subtle divider between application icons and stacks"
+msgstr "Mostra una linea divisoria tra le icone delle applicazioni e gli stack"
+
+msgid "Close Stack After Opening a File"
+msgstr "Chiudi lo stack dopo l'apertura di un file"
+
+msgid "Dismiss the stack popup automatically once a file is launched"
+msgstr "Chiudi automaticamente il popup dello stack all'apertura di un file"
+
+msgid "Bounce Icon on New File"
+msgstr "Rimbalza icona all'arrivo di nuovi file"
+
+msgid "Play a macOS-style bounce animation when a new file arrives in a stack"
+msgstr "Esegue un'animazione di rimbalzo stile macOS quando arriva un nuovo file nella cartella"
+
+msgid "Previews & Views"
+msgstr "Anteprime e viste"
+
+msgid "Show File Thumbnails"
+msgstr "Mostra miniature dei file"
+
+msgid "Load async previews for images, videos, and documents"
+msgstr "Carica anteprime asincrone per immagini, video e documenti"
+
+msgid "Grid Icon Size (px)"
+msgstr "Dimensione icone in Griglia (px)"
+
+msgid "Grid Columns"
+msgstr "Colonne in Griglia"
+
+msgid "Fan Arc Curvature (px)"
+msgstr "Curvatura arco Ventaglio (px)"
+
+msgid "Set to 0 for a straight vertical fan, or higher for a classic macOS curve"
+msgstr "Imposta a 0 per un ventaglio dritto verticale, o un valore maggiore per la curva classica di macOS"
+
+msgid "Integrations"
+msgstr "Integrazioni"
+
+msgid "Nautilus Companion Extension"
+msgstr "Estensione companion per Nautilus"
+
+msgid "Installed — bidirectional Files ↔ GStacks drag & drop and context menus enabled."
+msgstr "Installata — drag & drop bidirezionale File ↔ GStacks e menu contestuali attivi."
+
+msgid "Not installed — run scripts/install.sh to enable Nautilus drag & drop and context menus."
+msgstr "Non installata — esegui scripts/install.sh per abilitare drag & drop e menu contestuali in Nautilus."

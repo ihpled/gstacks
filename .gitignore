@@ -1,0 +1,8 @@
+temp/
+src/schemas/gschemas.compiled
+src/locale/
+__pycache__/
+*.pyc
+*.swp
+*~
+.DS_Store

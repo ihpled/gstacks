@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist gettext-domain="gstacks">
+  <schema id="org.gnome.shell.extensions.gstacks" path="/org/gnome/shell/extensions/gstacks/">
+
+    <key name="stacks" type="s">
+      <default>''</default>
+      <summary>Configured folder stacks</summary>
+      <description>JSON array of configured folder stack objects. Empty string initializes a default Downloads stack on first run.</description>
+    </key>
+
+    <key name="dock-placement" type="s">
+      <default>'end'</default>
+      <summary>Placement inside Dash to Dock</summary>
+      <description>Where to place stack icons in the dock: 'end' (after apps, macOS style) or 'start' (before apps).</description>
+    </key>
+
+    <key name="show-separator" type="b">
+      <default>true</default>
+      <summary>Show separator before stacks</summary>
+      <description>Render a dash separator line between app icons and folder stacks.</description>
+    </key>
+
+    <key name="show-thumbnails" type="b">
+      <default>true</default>
+      <summary>Show file thumbnails</summary>
+      <description>Load freedesktop thumbnails for images, videos, and documents in stack icons and views.</description>
+    </key>
+
+    <key name="grid-icon-size" type="i">
+      <default>68</default>
+      <range min="44" max="128"/>
+      <summary>Grid view icon size</summary>
+      <description>Icon and thumbnail size in pixels for Grid view.</description>
+    </key>
+
+    <key name="grid-columns" type="i">
+      <default>5</default>
+      <range min="3" max="10"/>
+      <summary>Grid view columns</summary>
+      <description>Maximum number of columns in Grid view.</description>
+    </key>
+
+    <key name="fan-curve" type="i">
+      <default>22</default>
+      <range min="0" max="48"/>
+      <summary>Fan view arc curvature</summary>
+      <description>Horizontal curve offset in pixels applied along the Fan view arc.</description>
+    </key>
+
+    <key name="close-on-open" type="b">
+      <default>true</default>
+      <summary>Close stack after opening a file</summary>
+      <description>Automatically close the open stack popup after launching a file.</description>
+    </key>
+
+    <key name="bounce-on-new-file" type="b">
+      <default>true</default>
+      <summary>Bounce dock icon when new files arrive</summary>
+      <description>Play a macOS-style bounce animation on the stack icon when a new file is added to the folder.</description>
+    </key>
+
+  </schema>
+</schemalist>

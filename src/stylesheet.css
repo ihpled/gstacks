@@ -1,0 +1,469 @@
+/* GStacks - macOS-style Stacks for Dash to Dock */
+
+.gstack-dock-container {
+    spacing: 2px;
+}
+
+.gstack-separator {
+    background-color: rgba(255, 255, 255, 0.28);
+    margin: 4px 6px;
+}
+
+/* Layered "Stack" dock icon — background/border/shadow drawn via Cairo in cardSurface.js
+   so rotated cards render with smooth anti-aliased edges without OpenGL quad aliasing. */
+.gstack-pile-card {
+    background-color: transparent;
+    border: none;
+    box-shadow: none;
+    padding: 0;
+}
+
+.gstack-pile-thumb {
+    border-radius: 4px;
+}
+
+/* Optional count badge on dock icon */
+.gstack-count-badge {
+    font-size: 7.5pt;
+    font-weight: 700;
+    color: #ffffff;
+    background-color: rgba(53, 132, 228, 0.96);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 999px;
+    padding: 1px 5px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.45);
+}
+
+/* Drop target glow on dock stack icon */
+.gstack-tile.gstack-drop-target .overview-icon {
+    background-color: rgba(53, 132, 228, 0.38);
+    border: 2px solid rgba(110, 175, 255, 0.92);
+    border-radius: 12px;
+}
+
+/* Context menu sections */
+.gstack-menu-header {
+    font-weight: 700;
+    font-size: 10.5pt;
+}
+
+.gstack-menu-section-title {
+    font-size: 8.5pt;
+    font-weight: 600;
+    opacity: 0.62;
+    padding-top: 2px;
+    padding-bottom: 2px;
+}
+
+/* Boxed Popup (Grid & List) — inherits Shell popup foreground for Light/Dark compatibility */
+.gstack-popup-menu .popup-menu-content {
+    padding: 10px 12px 8px 12px;
+    border-radius: 16px;
+}
+
+.gstack-boxed-root {
+    spacing: 8px;
+}
+
+.gstack-mode-list {
+    min-width: 320px;
+}
+
+.gstack-header {
+    spacing: 8px;
+    padding: 2px 4px 6px 4px;
+    border-bottom: 1px solid rgba(128, 128, 128, 0.22);
+}
+
+.gstack-header-title {
+    font-weight: 700;
+    font-size: 11pt;
+    padding-left: 2px;
+}
+
+.gstack-header-btn {
+    border-radius: 8px;
+    padding: 5px 7px;
+    background-color: rgba(128, 128, 128, 0.14);
+    transition-duration: 120ms;
+}
+
+.gstack-header-btn:hover,
+.gstack-header-btn:focus,
+.gstack-header-btn.active {
+    background-color: rgba(128, 128, 128, 0.28);
+}
+
+/* Live type-ahead search bar */
+.gstack-search-bar {
+    spacing: 6px;
+    padding: 2px 4px;
+}
+
+.gstack-search-entry {
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-size: 9.5pt;
+    background-color: rgba(128, 128, 128, 0.14);
+    border: 1px solid rgba(128, 128, 128, 0.28);
+}
+
+.gstack-search-entry:focus {
+    border-color: rgba(98, 160, 234, 0.85);
+}
+
+.gstack-search-clear-btn {
+    border-radius: 8px;
+    padding: 5px 7px;
+    background-color: rgba(128, 128, 128, 0.14);
+}
+
+.gstack-search-clear-btn:hover {
+    background-color: rgba(128, 128, 128, 0.28);
+}
+
+.gstack-mode-switcher {
+    background-color: rgba(128, 128, 128, 0.14);
+    border-radius: 8px;
+    padding: 2px;
+    spacing: 2px;
+}
+
+.gstack-mode-btn {
+    border-radius: 6px;
+    padding: 4px 6px;
+    opacity: 0.72;
+    transition-duration: 100ms;
+}
+
+.gstack-mode-btn:hover {
+    background-color: rgba(128, 128, 128, 0.20);
+    opacity: 1;
+}
+
+.gstack-mode-btn.active {
+    background-color: rgba(128, 128, 128, 0.34);
+    opacity: 1;
+}
+
+.gstack-scrollview {
+    padding: 2px 0;
+}
+
+.gstack-content-box {
+    padding: 4px;
+}
+
+.gstack-empty-label {
+    padding: 28px 24px;
+    opacity: 0.65;
+    font-size: 10pt;
+}
+
+/* Grid view tiles */
+.gstack-grid {
+    padding: 2px;
+}
+
+.gstack-grid-tile {
+    border-radius: 10px;
+    padding: 8px 6px 6px 6px;
+    border: 1px solid transparent;
+    transition-duration: 110ms;
+}
+
+.gstack-grid-tile:hover,
+.gstack-grid-tile:focus,
+.gstack-grid-tile.gstack-kbd-selected {
+    background-color: rgba(128, 128, 128, 0.20);
+}
+
+.gstack-grid-tile.gstack-kbd-selected {
+    border-color: rgba(98, 160, 234, 0.78);
+}
+
+.gstack-grid-tile:active {
+    background-color: rgba(128, 128, 128, 0.30);
+}
+
+.gstack-grid-tile-box {
+    spacing: 6px;
+}
+
+.gstack-preview-frame {
+    border-radius: 6px;
+}
+
+.gstack-thumb-image {
+    border-radius: 6px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.42);
+}
+
+.gstack-grid-label {
+    font-size: 9pt;
+    line-height: 1.25em;
+    max-height: 2.6em;
+    text-align: center;
+}
+
+/* List view rows */
+.gstack-list {
+    spacing: 2px;
+}
+
+.gstack-list-row {
+    border-radius: 8px;
+    padding: 5px 8px;
+    border: 1px solid transparent;
+    transition-duration: 100ms;
+}
+
+.gstack-list-row:hover,
+.gstack-list-row:focus,
+.gstack-list-row.gstack-kbd-selected {
+    background-color: rgba(128, 128, 128, 0.20);
+}
+
+.gstack-list-row.gstack-kbd-selected {
+    border-color: rgba(98, 160, 234, 0.78);
+}
+
+.gstack-list-row-box {
+    spacing: 10px;
+}
+
+.gstack-list-name {
+    font-size: 9.8pt;
+    max-width: 260px;
+}
+
+.gstack-list-meta {
+    font-size: 8.5pt;
+    opacity: 0.60;
+}
+
+.gstack-list-chevron {
+    opacity: 0.65;
+}
+
+/* Footer */
+.gstack-footer-btn {
+    border-top: 1px solid rgba(128, 128, 128, 0.22);
+    border-radius: 8px;
+    padding: 7px 10px;
+    margin-top: 2px;
+    transition-duration: 110ms;
+}
+
+.gstack-footer-btn:hover,
+.gstack-footer-btn:focus {
+    background-color: rgba(128, 128, 128, 0.18);
+}
+
+.gstack-footer-label {
+    font-size: 9.3pt;
+    font-weight: 600;
+    opacity: 0.88;
+}
+
+/* Fan view */
+.gstack-fan-row {
+    spacing: 6px;
+}
+
+.gstack-fan-item {
+    padding: 0;
+    background-color: transparent;
+    border: none;
+}
+
+.gstack-fan-item-content {
+    spacing: 10px;
+}
+
+/* Background/border/shadow drawn via Cairo in cardSurface.js to avoid rotated quad aliasing */
+.gstack-fan-card {
+    background-color: transparent;
+    border: none;
+    box-shadow: none;
+    padding: 0;
+}
+
+.gstack-fan-card .gstack-thumb-image {
+    box-shadow: none;
+}
+
+.gstack-fan-pill {
+    border-radius: 999px;
+    padding: 5px 12px;
+    background-color: rgba(24, 24, 28, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+    spacing: 6px;
+    transition-duration: 120ms;
+}
+
+.gstack-fan-item:hover .gstack-fan-pill,
+.gstack-fan-item:focus .gstack-fan-pill,
+.gstack-fan-item.gstack-kbd-selected .gstack-fan-pill {
+    background-color: rgba(53, 132, 228, 0.92);
+    border-color: rgba(255, 255, 255, 0.35);
+}
+
+.gstack-fan-pill-more {
+    background-color: rgba(36, 40, 48, 0.92);
+}
+
+.gstack-fan-label {
+    font-size: 9.5pt;
+    font-weight: 600;
+    color: #ffffff;
+    max-width: 240px;
+}
+
+.gstack-fan-folder-arrow {
+    color: rgba(255, 255, 255, 0.78);
+}
+
+.gstack-fan-grid-btn {
+    border-radius: 999px;
+    padding: 6px 8px;
+    background-color: rgba(36, 40, 48, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+    color: #ffffff;
+    transition-duration: 120ms;
+}
+
+.gstack-fan-grid-btn:hover,
+.gstack-fan-grid-btn:focus {
+    background-color: rgba(53, 132, 228, 0.92);
+    border-color: rgba(255, 255, 255, 0.35);
+}
+
+/* Entry right-click popover */
+.gstack-entry-menu {
+    padding: 6px;
+    border-radius: 12px;
+    background-color: rgba(32, 32, 36, 0.96);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+    spacing: 2px;
+    min-width: 168px;
+}
+
+.gstack-entry-menu-item {
+    border-radius: 7px;
+    padding: 6px 10px;
+    color: #ffffff;
+    font-size: 9.5pt;
+}
+
+.gstack-entry-menu-item:hover {
+    background-color: rgba(255, 255, 255, 0.14);
+}
+
+.gstack-entry-menu-row {
+    spacing: 8px;
+}
+
+.gstack-entry-menu-destructive {
+    color: #ff7b72;
+}
+
+.gstack-entry-menu-destructive:hover {
+    background-color: rgba(255, 85, 85, 0.22);
+}
+
+/* Drag-out ghost */
+.gstack-drag-ghost {
+    border-radius: 12px;
+    padding: 8px 12px;
+    spacing: 10px;
+    background-color: rgba(28, 28, 32, 0.94);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+}
+
+.gstack-drag-ghost.valid-drop {
+    border-color: rgba(98, 160, 234, 0.92);
+    background-color: rgba(30, 44, 64, 0.95);
+}
+
+.gstack-drag-ghost.trash-drop {
+    border-color: rgba(255, 100, 100, 0.92);
+    background-color: rgba(62, 28, 30, 0.95);
+}
+
+.gstack-drag-ghost-text {
+    spacing: 2px;
+}
+
+.gstack-drag-ghost-name {
+    font-size: 9.5pt;
+    font-weight: 600;
+    color: #ffffff;
+    max-width: 220px;
+}
+
+.gstack-drag-ghost-status {
+    font-size: 8.5pt;
+    color: rgba(255, 255, 255, 0.72);
+}
+
+/* Transient transfer toast */
+.gstack-toast {
+    border-radius: 999px;
+    padding: 8px 16px;
+    spacing: 8px;
+    background-color: rgba(24, 24, 28, 0.94);
+    border: 1px solid rgba(255, 255, 255, 0.20);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+}
+
+.gstack-toast-icon {
+    color: #78aeed;
+}
+
+.gstack-toast-label {
+    font-size: 9.5pt;
+    font-weight: 600;
+    color: #ffffff;
+}
+
+/* Fallback Quick Look lightbox */
+.gstack-lightbox {
+    background-color: rgba(0, 0, 0, 0.68);
+}
+
+.gstack-lightbox-card {
+    border-radius: 16px;
+    padding: 18px;
+    spacing: 12px;
+    background-color: rgba(28, 28, 32, 0.96);
+    border: 1px solid rgba(255, 255, 255, 0.20);
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.7);
+}
+
+.gstack-lightbox-caption {
+    font-size: 10.5pt;
+    font-weight: 600;
+    color: #ffffff;
+}
+
+/* External drag-over badge (e.g. dragging from Nautilus onto a Stack icon) */
+.gstack-external-drop-badge {
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 9pt;
+    font-weight: 700;
+    color: #ffffff;
+    background-color: rgba(35, 86, 156, 0.95);
+    border: 1px solid rgba(140, 195, 255, 0.72);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+}
+
+.gstack-external-drop-badge.trash {
+    background-color: rgba(168, 42, 42, 0.95);
+    border-color: rgba(255, 145, 145, 0.72);
+}
