@@ -55,6 +55,24 @@ gnome-extensions enable gstacks@mcast.gnomext.com
 nautilus -q
 ```
 
+### Optional: Nautilus Companion Extension (for EGO Installs)
+
+If you installed GStacks from [extensions.gnome.org](https://extensions.gnome.org/) and want bidirectional **Files (Nautilus) ↔ GStacks** drag & drop plus the *Send to Stack* and *Pin Folder to GStacks* right-click menu entries, install `nautilus-python` (`python3-nautilus` on Debian/Ubuntu, `nautilus-python` on Fedora/Arch) and download the companion script:
+
+```bash
+mkdir -p ~/.local/share/nautilus-python/extensions
+curl -fsSL https://raw.githubusercontent.com/ihpled/gstacks/main/nautilus/nautilus_gstacks.py \
+  -o ~/.local/share/nautilus-python/extensions/nautilus_gstacks.py
+nautilus -q
+```
+
+To remove it later:
+
+```bash
+rm -f ~/.local/share/nautilus-python/extensions/nautilus_gstacks.py
+nautilus -q
+```
+
 ### Create a Release Package (`.zip`)
 
 ```bash
