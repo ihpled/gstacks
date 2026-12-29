@@ -37,9 +37,11 @@ Pin any folder (`Downloads`, `Documents`, `Pictures`, project folders, …) dire
 - **Dash to Dock** (`dash-to-dock@micxgx.gmail.com`) or **Ubuntu Dock** (`ubuntu-dock@ubuntu.com`)
 - Optional: `sushi` (for Quick Look), `nautilus-python` (for Nautilus ↔ GStacks drag & drop and context menus), `gtk4-ding` (for Desktop icon integration)
 
-### Build & Install
+### Build & Install from Source
 
 ```bash
+git clone https://github.com/ihpled/gstacks.git
+cd gstacks
 chmod +x scripts/install.sh
 ./scripts/install.sh
 ```

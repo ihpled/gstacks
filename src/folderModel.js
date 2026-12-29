@@ -327,7 +327,7 @@ export class FolderModel {
 
     _teardownMonitor() {
         if (this._debounceId) {
-            GLib.source_remove(this._debounceId);
+            GLib.Source.remove(this._debounceId);
             this._debounceId = 0;
         }
         if (this._monitor) {
@@ -344,7 +344,7 @@ export class FolderModel {
         if (this._destroyed)
             return;
         if (this._debounceId) {
-            GLib.source_remove(this._debounceId);
+            GLib.Source.remove(this._debounceId);
             this._debounceId = 0;
         }
         this._debounceId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, DEBOUNCE_MS, () => {

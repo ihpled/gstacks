@@ -554,7 +554,7 @@ export default class GStacksPreferences extends ExtensionPreferences {
             title: _('Nautilus Companion Extension'),
             subtitle: nautilusInstalled
                 ? _('Installed — bidirectional Files ↔ GStacks drag & drop and context menus enabled.')
-                : _('Not installed — run scripts/install.sh to enable Nautilus drag & drop and context menus.'),
+                : _('Not installed — optional companion available at github.com/ihpled/gstacks for Nautilus drag & drop and context menus.'),
         });
         nautilusRow.add_prefix(new Gtk.Image({
             icon_name: nautilusInstalled ? 'emblem-ok-symbolic' : 'dialog-information-symbolic',

@@ -22,6 +22,7 @@ import {
     cleanupQuickLook,
     copyPath,
     getEventActor,
+    initFileActions,
     launchEntry,
     openFolderInFiles,
     quickLookEntry,
@@ -275,6 +276,8 @@ class BoxedStackPopup {
         initialPathStack = null,
         initialSelectedUri = null,
         onClosed,
+        onPendingDestroy,
+        onPendingDestroyDone,
         onSwitchMode,
         onQuickLook = null,
     }) {
@@ -285,6 +288,8 @@ class BoxedStackPopup {
         this._getStackItems = getStackItems;
         this._mode = mode; // 'grid' | 'list'
         this._onClosed = onClosed;
+        this._onPendingDestroy = onPendingDestroy;
+        this._onPendingDestroyDone = onPendingDestroyDone;
         this._onSwitchMode = onSwitchMode;
         this._onQuickLook = onQuickLook;
 
@@ -305,6 +310,9 @@ class BoxedStackPopup {
         this._cancellable = null;
         this._entryPopover = null;
         this._closed = false;
+        this._immediateDestroy = false;
+        this._destroyIdleId = 0;
+        this._pendingDestroyMenu = null;
         this._notifiedDock = false;
         this._unsubModel = null;
 
@@ -706,17 +714,21 @@ class BoxedStackPopup {
     }
 
     close(animate = true) {
-        if (this._closed)
+        if (this._closed) {
+            if (!animate)
+                this.forceCleanup();
             return;
+        }
+        this._immediateDestroy = !animate;
         this._dismissEntryPopover();
         if (this._menu?.isOpen) {
             this._menu.close(animate ? BoxPointer.PopupAnimation.FULL : BoxPointer.PopupAnimation.NONE);
         } else {
-            this._handleClosed();
+            this._handleClosed(!animate);
         }
     }
 
-    _handleClosed() {
+    _handleClosed(immediate = false) {
         if (this._closed)
             return;
         this._closed = true;
@@ -745,22 +757,45 @@ class BoxedStackPopup {
         this._onClosed?.(this);
 
         if (menu) {
-            this._destroyIdleId = GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
-                this._destroyIdleId = 0;
+            if (immediate || this._immediateDestroy) {
                 try {
                     menu.destroy();
                 } catch (_e) {
                     // Ignore
                 }
-                return GLib.SOURCE_REMOVE;
-            });
+            } else {
+                this._pendingDestroyMenu = menu;
+                this._onPendingDestroy?.(this);
+                this._destroyIdleId = GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
+                    this._destroyIdleId = 0;
+                    const pending = this._pendingDestroyMenu;
+                    this._pendingDestroyMenu = null;
+                    this._onPendingDestroyDone?.(this);
+                    try {
+                        pending?.destroy();
+                    } catch (_e) {
+                        // Ignore
+                    }
+                    return GLib.SOURCE_REMOVE;
+                });
+            }
         }
     }
 
     forceCleanup() {
         if (this._destroyIdleId) {
-            GLib.source_remove(this._destroyIdleId);
+            GLib.Source.remove(this._destroyIdleId);
             this._destroyIdleId = 0;
+        }
+        if (this._pendingDestroyMenu) {
+            const pending = this._pendingDestroyMenu;
+            this._pendingDestroyMenu = null;
+            this._onPendingDestroyDone?.(this);
+            try {
+                pending.destroy();
+            } catch (_e) {
+                // Ignore
+            }
         }
     }
 
@@ -1650,11 +1685,11 @@ class FanStackPopup {
             this._animStageSignalId = 0;
         }
         if (this._animIdleId) {
-            GLib.source_remove(this._animIdleId);
+            GLib.Source.remove(this._animIdleId);
             this._animIdleId = 0;
         }
         if (this._animFallbackTimerId) {
-            GLib.source_remove(this._animFallbackTimerId);
+            GLib.Source.remove(this._animFallbackTimerId);
             this._animFallbackTimerId = 0;
         }
     }
@@ -1766,13 +1801,19 @@ class FanStackPopup {
     }
 
     close(animate = true) {
-        if (this._closed || this._closing)
+        if (this._closed)
+            return;
+        if (!animate) {
+            this._cleanup();
+            return;
+        }
+        if (this._closing)
             return;
         this._closing = true;
         this._clearAnimPending();
         this._dismissEntryPopover();
 
-        if (!animate || !this._animStarted || this._fanActors.length === 0) {
+        if (!this._animStarted || this._fanActors.length === 0) {
             this._cleanup();
             return;
         }
@@ -1826,6 +1867,13 @@ class FanStackPopup {
             this._cancellable = null;
         }
 
+        for (const { row } of this._fanActors) {
+            try {
+                row.remove_all_transitions();
+            } catch (_e) {
+                // Ignore
+            }
+        }
         if (this._backdrop) {
             this._backdrop.destroy();
             this._backdrop = null;
@@ -1849,12 +1897,14 @@ class FanStackPopup {
  */
 export class StackPopupController {
     constructor({ settings, thumbnailCache, getStackItems = null }) {
+        initFileActions();
         this._settings = settings;
         this._thumbnailCache = thumbnailCache;
         this._getStackItems = getStackItems;
 
         this._activePopup = null;
         this._activeItem = null;
+        this._pendingDestroyPopups = new Set();
         this._switchIdleId = 0;
         this._reopenTimeoutId = 0;
 
@@ -1876,11 +1926,11 @@ export class StackPopupController {
             this._warmupStageSignalId = 0;
         }
         if (this._warmupDestroyIdleId) {
-            GLib.source_remove(this._warmupDestroyIdleId);
+            GLib.Source.remove(this._warmupDestroyIdleId);
             this._warmupDestroyIdleId = 0;
         }
         if (this._warmupFallbackTimerId) {
-            GLib.source_remove(this._warmupFallbackTimerId);
+            GLib.Source.remove(this._warmupFallbackTimerId);
             this._warmupFallbackTimerId = 0;
         }
         if (this._warmupActor) {
@@ -2126,14 +2176,14 @@ export class StackPopupController {
 
     _clearSwitchIdle() {
         if (this._switchIdleId) {
-            GLib.source_remove(this._switchIdleId);
+            GLib.Source.remove(this._switchIdleId);
             this._switchIdleId = 0;
         }
     }
 
     _clearReopenTimeout() {
         if (this._reopenTimeoutId) {
-            GLib.source_remove(this._reopenTimeoutId);
+            GLib.Source.remove(this._reopenTimeoutId);
             this._reopenTimeoutId = 0;
         }
     }
@@ -2280,6 +2330,12 @@ export class StackPopupController {
                         this._activeItem = null;
                     }
                 },
+                onPendingDestroy: p => {
+                    this._pendingDestroyPopups.add(p);
+                },
+                onPendingDestroyDone: p => {
+                    this._pendingDestroyPopups.delete(p);
+                },
                 onOpenGrid: folderPath => {
                     this._clearSwitchIdle();
                     this._switchIdleId = GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
@@ -2307,6 +2363,12 @@ export class StackPopupController {
                         this._activePopup = null;
                         this._activeItem = null;
                     }
+                },
+                onPendingDestroy: p => {
+                    this._pendingDestroyPopups.add(p);
+                },
+                onPendingDestroyDone: p => {
+                    this._pendingDestroyPopups.delete(p);
                 },
                 onSwitchMode: (newMode, currentPath) => {
                     this._clearSwitchIdle();
@@ -2349,6 +2411,13 @@ export class StackPopupController {
             popup.close(false);
             popup.forceCleanup?.();
         }
+        for (const pending of Array.from(this._pendingDestroyPopups))
+            pending.forceCleanup?.();
+        this._pendingDestroyPopups.clear();
+        this._warmedIconKeys.clear();
         cleanupQuickLook();
+        this._settings = null;
+        this._thumbnailCache = null;
+        this._getStackItems = null;
     }
 }

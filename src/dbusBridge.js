@@ -52,6 +52,7 @@ export class GStacksDBusBridge {
         this._lastTarget = null;
         this._lastTargetTimeUs = 0;
         this._safetyTimerId = 0;
+        this._destroyed = false;
     }
 
     enable() {
@@ -131,7 +132,7 @@ export class GStacksDBusBridge {
 
     _resetSafetyTimer() {
         if (this._safetyTimerId) {
-            GLib.source_remove(this._safetyTimerId);
+            GLib.Source.remove(this._safetyTimerId);
             this._safetyTimerId = 0;
         }
         // Auto-cleanup if external drag client crashes or forgets EndExternalDrag
@@ -265,6 +266,8 @@ export class GStacksDBusBridge {
             let doneCount = 0;
             for (const entry of entries) {
                 trashEntryAsync(entry, () => {
+                    if (this._destroyed)
+                        return;
                     doneCount++;
                     if (doneCount === entries.length) {
                         const msg = entries.length === 1
@@ -280,6 +283,8 @@ export class GStacksDBusBridge {
         if (target.kind === 'stack' && target.path) {
             Promise.all(entries.map(e => transferEntryAsync(e, target.path, { copy: effectiveCopy })))
                 .then(results => {
+                    if (this._destroyed)
+                        return;
                     const moved = results.filter(Boolean).length;
                     if (moved > 0) {
                         let msg;
@@ -297,6 +302,8 @@ export class GStacksDBusBridge {
                     }
                 })
                 .catch(e => {
+                    if (this._destroyed)
+                        return;
                     console.error('[GStacks] External drag transfer failed:', e);
                     showToast(_('Transfer failed: %s').format(e.message || e), 'dialog-error-symbolic', monitorIdx);
                 });
@@ -308,7 +315,7 @@ export class GStacksDBusBridge {
 
     EndExternalDrag() {
         if (this._safetyTimerId) {
-            GLib.source_remove(this._safetyTimerId);
+            GLib.Source.remove(this._safetyTimerId);
             this._safetyTimerId = 0;
         }
         this._lastTarget = null;
@@ -319,6 +326,7 @@ export class GStacksDBusBridge {
     }
 
     destroy() {
+        this._destroyed = true;
         this.EndExternalDrag();
         if (this._ownerId) {
             Gio.bus_unown_name(this._ownerId);
@@ -332,5 +340,6 @@ export class GStacksDBusBridge {
             }
             this._exported = null;
         }
+        this._getStackItems = null;
     }
 }

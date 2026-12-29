@@ -241,7 +241,7 @@ export class DockBridge {
         const { container, dock, dash, isHorizontal } = record;
 
         if (record.repositionIdleId) {
-            GLib.source_remove(record.repositionIdleId);
+            GLib.Source.remove(record.repositionIdleId);
             record.repositionIdleId = 0;
         }
 
@@ -452,7 +452,7 @@ export class DockBridge {
         this._attachedDocks.delete(dock);
 
         if (record.repositionIdleId) {
-            GLib.source_remove(record.repositionIdleId);
+            GLib.Source.remove(record.repositionIdleId);
             record.repositionIdleId = 0;
         }
 
@@ -519,7 +519,7 @@ export class DockBridge {
         this._destroyed = true;
 
         if (this._scanIdleId) {
-            GLib.source_remove(this._scanIdleId);
+            GLib.Source.remove(this._scanIdleId);
             this._scanIdleId = 0;
         }
 
@@ -544,5 +544,11 @@ export class DockBridge {
 
         for (const dock of Array.from(this._attachedDocks.keys()))
             this._detachDock(dock);
+
+        this._settings = null;
+        this._getModels = null;
+        this._thumbnailCache = null;
+        this._popupController = null;
+        this._onOpenPreferences = null;
     }
 }

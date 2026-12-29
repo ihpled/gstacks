@@ -17,7 +17,7 @@ export default class GStacksExtension extends Extension {
         this._settings = this.getSettings();
         this._models = new Map(); // id -> FolderModel
         this._modelPreloadUnsubs = new Map(); // id -> unsubFn
-        this._orderedModels = [];
+        this._orderedModels = null;
         this._preloadTimerId = 0;
 
         this._thumbnailCache = new ThumbnailCache();
@@ -63,7 +63,7 @@ export default class GStacksExtension extends Extension {
 
     _schedulePreload(delayMs = 350) {
         if (this._preloadTimerId) {
-            GLib.source_remove(this._preloadTimerId);
+            GLib.Source.remove(this._preloadTimerId);
             this._preloadTimerId = 0;
         }
         this._preloadTimerId = GLib.timeout_add(GLib.PRIORITY_LOW, delayMs, () => {
@@ -126,7 +126,7 @@ export default class GStacksExtension extends Extension {
 
     disable() {
         if (this._preloadTimerId) {
-            GLib.source_remove(this._preloadTimerId);
+            GLib.Source.remove(this._preloadTimerId);
             this._preloadTimerId = 0;
         }
 
@@ -168,7 +168,7 @@ export default class GStacksExtension extends Extension {
             this._models.clear();
             this._models = null;
         }
-        this._orderedModels = [];
+        this._orderedModels = null;
 
         if (this._thumbnailCache) {
             this._thumbnailCache.destroy();

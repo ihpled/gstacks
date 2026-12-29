@@ -259,6 +259,7 @@ export class ThumbnailCache {
         this._preloadCancellables = new Set();
         this._preloadIdleIds = new Set();
         this._proxy = null;
+        this._proxyCancellable = new Gio.Cancellable();
         this._readySignalId = 0;
         this._destroyed = false;
 
@@ -292,7 +293,8 @@ export class ThumbnailCache {
                             }
                         }
                     });
-                }
+                },
+                this._proxyCancellable
             );
         } catch (_e) {
             this._proxy = null;
@@ -667,9 +669,13 @@ export class ThumbnailCache {
 
     destroy() {
         this._destroyed = true;
+        if (this._proxyCancellable) {
+            this._proxyCancellable.cancel();
+            this._proxyCancellable = null;
+        }
         for (const idleId of this._preloadIdleIds) {
             try {
-                GLib.source_remove(idleId);
+                GLib.Source.remove(idleId);
             } catch (_e) {
                 // Ignore
             }
@@ -684,7 +690,7 @@ export class ThumbnailCache {
         }
         this._preloadCancellables.clear();
         if (this._queueTimerId) {
-            GLib.source_remove(this._queueTimerId);
+            GLib.Source.remove(this._queueTimerId);
             this._queueTimerId = 0;
         }
         if (this._proxy && this._readySignalId) {

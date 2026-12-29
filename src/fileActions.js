@@ -14,6 +14,11 @@ import { expandPath, getStackLabel } from './stackConfig.js';
 import { isThumbnailable } from './thumbnails.js';
 
 const activeToasts = new Set(); // { actor, timerId }
+let actionsDisabled = false;
+
+export function initFileActions() {
+    actionsDisabled = false;
+}
 
 /**
  * Safely resolves the event target actor across GNOME 45–51.
@@ -111,6 +116,8 @@ export function trashEntryAsync(entry, onSuccess, onError = null) {
  * Shows a lightweight transient toast pill near the bottom-center of the given monitor.
  */
 export function showToast(text, iconName = 'emblem-ok-symbolic', monitorIndex = null) {
+    if (actionsDisabled)
+        return;
     try {
         const idx = monitorIndex ?? Main.layoutManager.primaryIndex;
         const monitor = Main.layoutManager.monitors[idx] || Main.layoutManager.primaryMonitor;
@@ -147,7 +154,7 @@ export function showToast(text, iconName = 'emblem-ok-symbolic', monitorIndex = 
 
         box.connect('destroy', () => {
             if (toastRec.timerId) {
-                GLib.source_remove(toastRec.timerId);
+                GLib.Source.remove(toastRec.timerId);
                 toastRec.timerId = 0;
             }
             activeToasts.delete(toastRec);
@@ -536,12 +543,13 @@ export function quickLookEntry(entry, thumbnailCache = null, monitorIndex = null
 }
 
 export function cleanupQuickLook() {
+    actionsDisabled = true;
     cancelQuickLookWatch();
     detectedSushiAttemptIndex = -1;
     closeLightbox();
     for (const rec of Array.from(activeToasts)) {
         if (rec.timerId) {
-            GLib.source_remove(rec.timerId);
+            GLib.Source.remove(rec.timerId);
             rec.timerId = 0;
         }
         try {
@@ -902,7 +910,7 @@ export function attachDragOut(actor, {
     const cleanupOverlay = () => {
         setHighlight(null);
         if (dragEndIdleId) {
-            GLib.source_remove(dragEndIdleId);
+            GLib.Source.remove(dragEndIdleId);
             dragEndIdleId = 0;
         }
         if (ghostCancellable) {
@@ -1139,7 +1147,7 @@ export function attachDragOut(actor, {
             // Ignore
         }
 
-        // Full-screen transparent drop catcher just like gnomelets; DND keeps dragActor above it
+        // Full-screen transparent drop catcher; DND keeps dragActor above it
         dropOverlay = new Clutter.Actor({
             name: 'gstacksDragDropOverlay',
             x: 0,

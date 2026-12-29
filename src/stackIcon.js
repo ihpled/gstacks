@@ -442,7 +442,7 @@ export const StackDockItem = GObject.registerClass({
 
     _scheduleShowLabel() {
         if (this._labelTimeoutId) {
-            GLib.source_remove(this._labelTimeoutId);
+            GLib.Source.remove(this._labelTimeoutId);
             this._labelTimeoutId = 0;
         }
         this._labelTimeoutId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, LABEL_SHOW_DELAY_MS, () => {
@@ -513,7 +513,7 @@ export const StackDockItem = GObject.registerClass({
 
     _hideLabel(animate) {
         if (this._labelTimeoutId) {
-            GLib.source_remove(this._labelTimeoutId);
+            GLib.Source.remove(this._labelTimeoutId);
             this._labelTimeoutId = 0;
         }
         if (!this._labelActor)
@@ -577,7 +577,7 @@ export const StackDockItem = GObject.registerClass({
                 }
                 // Defer menu destruction so PopupMenu finishes closing cleanly
                 if (this._contextDestroyIdleId)
-                    GLib.source_remove(this._contextDestroyIdleId);
+                    GLib.Source.remove(this._contextDestroyIdleId);
                 this._contextDestroyIdleId = GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
                     this._contextDestroyIdleId = 0;
                     if (this._contextMenu === menu)
@@ -694,7 +694,7 @@ export const StackDockItem = GObject.registerClass({
 
     _destroyContextMenu() {
         if (this._contextDestroyIdleId) {
-            GLib.source_remove(this._contextDestroyIdleId);
+            GLib.Source.remove(this._contextDestroyIdleId);
             this._contextDestroyIdleId = 0;
         }
         if (this._contextMenuOpenNotified) {

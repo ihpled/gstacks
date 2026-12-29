@@ -348,5 +348,5 @@ msgstr "Estensione companion per Nautilus"
 msgid "Installed — bidirectional Files ↔ GStacks drag & drop and context menus enabled."
 msgstr "Installata — drag & drop bidirezionale File ↔ GStacks e menu contestuali attivi."
 
-msgid "Not installed — run scripts/install.sh to enable Nautilus drag & drop and context menus."
-msgstr "Non installata — esegui scripts/install.sh per abilitare drag & drop e menu contestuali in Nautilus."
+msgid "Not installed — optional companion available at github.com/ihpled/gstacks for Nautilus drag & drop and context menus."
+msgstr "Non installata — estensione companion opzionale disponibile su github.com/ihpled/gstacks per drag & drop e menu contestuali in Nautilus."
