@@ -288,11 +288,14 @@ msgstr "Integrazione con Dash to Dock"
 msgid "Position in Dock"
 msgstr "Posizione nel dock"
 
-msgid "Place folder stacks at the end (macOS style) or at the start of the dock"
-msgstr "Posiziona gli stack alla fine (stile macOS) o all'inizio del dock"
+msgid "Place folder stacks at the end, before the Trash (macOS style), or at the start of the dock"
+msgstr "Posiziona gli stack alla fine, prima del Cestino (stile macOS) o all'inizio del dock"
 
 msgid "End (After Apps)"
 msgstr "Fine (dopo le app)"
+
+msgid "Before Trash (macOS Style)"
+msgstr "Prima del Cestino (stile macOS)"
 
 msgid "Start (Before Apps)"
 msgstr "Inizio (prima delle app)"

@@ -11,7 +11,7 @@
     <key name="dock-placement" type="s">
       <default>'end'</default>
       <summary>Placement inside Dash to Dock</summary>
-      <description>Where to place stack icons in the dock: 'end' (after apps, macOS style) or 'start' (before apps).</description>
+      <description>Where to place stack icons in the dock: 'end' (after apps), 'before-trash' (before Trash, macOS style), or 'start' (before apps).</description>
     </key>
 
     <key name="show-separator" type="b">

@@ -1,5 +1,6 @@
 import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
+import GObject from 'gi://GObject';
 import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
@@ -8,7 +9,9 @@ import { StackDockItem } from './stackIcon.js';
 
 /**
  * Discovers Dash to Dock (and Ubuntu Dock) instances on Main.layoutManager.uiGroup
- * and injects a native-styled Stacks container into each dock's dash._boxContainer.
+ * and injects native-styled Stack items into each dock (either in a sibling
+ * container in dash._boxContainer for 'start'/'end', or directly in dash._box
+ * right before Dash to Dock's Trash icon for 'before-trash').
  *
  * Handles multi-monitor setups, dock position changes, screen lock/unlock rebuilds,
  * and arbitrary enable/disable ordering between Dash to Dock and GStacks.
@@ -21,7 +24,7 @@ export class DockBridge {
         this._popupController = popupController;
         this._onOpenPreferences = onOpenPreferences;
 
-        this._attachedDocks = new Map(); // dock -> { container, separator, items[], signalIds[] }
+        this._attachedDocks = new Map(); // dock -> record
         this._uiGroupSignals = [];
         this._settingsSignals = [];
         this._scanIdleId = 0;
@@ -64,6 +67,38 @@ export class DockBridge {
             !!actor.dash._box;
     }
 
+    _isTrashContainer(actor) {
+        if (!actor || actor.animatingOut)
+            return false;
+        const tile = actor.child;
+        if (!tile)
+            return false;
+        const app = tile._delegate?.app ?? tile.app;
+        if (!app)
+            return false;
+        if (app.isTrash)
+            return true;
+        const uri = app.location?.get_uri?.() ?? '';
+        if (uri.startsWith('trash:'))
+            return true;
+        const appId = (app.get_id?.() || '').toLowerCase();
+        return appId.includes('trash');
+    }
+
+    _findTrashContainer(dash) {
+        if (!dash?._box)
+            return null;
+        for (const child of dash._box.get_children()) {
+            if (this._isTrashContainer(child))
+                return child;
+        }
+        return null;
+    }
+
+    _isOwnActor(record, actor) {
+        return !!actor && (actor === record.separator || record.items.includes(actor));
+    }
+
     _scheduleScan() {
         if (this._destroyed || this._scanIdleId)
             return;
@@ -72,6 +107,18 @@ export class DockBridge {
             this._scanIdleId = 0;
             if (!this._destroyed)
                 this._scanAndAttach();
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
+    _scheduleReposition(record) {
+        if (this._destroyed || record.repositionIdleId)
+            return;
+
+        record.repositionIdleId = GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
+            record.repositionIdleId = 0;
+            if (!this._destroyed && this._attachedDocks.has(record.dock))
+                this._syncBeforeTrashPosition(record);
             return GLib.SOURCE_REMOVE;
         });
     }
@@ -131,6 +178,9 @@ export class DockBridge {
             separator: null,
             items: [],
             dashSignals: [],
+            boxSignals: [],
+            repositionIdleId: 0,
+            repositioning: false,
             dockDestroyId: 0,
         };
 
@@ -140,6 +190,25 @@ export class DockBridge {
             dash.connect('icon-size-changed', () => {
                 this._syncIconSizes(record);
             })
+        );
+
+        const childAddedSig = GObject.signal_lookup('child-added', dash._box)
+            ? 'child-added' : 'actor-added';
+        const childRemovedSig = GObject.signal_lookup('child-removed', dash._box)
+            ? 'child-removed' : 'actor-removed';
+
+        const onBoxMutated = (_parent, actor) => {
+            if (this._destroyed || record.repositioning)
+                return;
+            if (this._isOwnActor(record, actor) || actor === dash._dragPlaceholder)
+                return;
+            if (this._settings.get_string('dock-placement') === 'before-trash')
+                this._scheduleReposition(record);
+        };
+
+        record.boxSignals.push(
+            dash._box.connect(childAddedSig, onBoxMutated),
+            dash._box.connect(childRemovedSig, onBoxMutated)
         );
 
         record.dockDestroyId = dock.connect('destroy', () => {
@@ -156,6 +225,11 @@ export class DockBridge {
             boxContainer.remove_child(container);
 
         const placement = this._settings.get_string('dock-placement');
+        if (placement === 'before-trash') {
+            container.hide();
+            return;
+        }
+
         if (placement === 'start') {
             boxContainer.insert_child_below(container, dash._box);
         } else {
@@ -166,14 +240,24 @@ export class DockBridge {
     _populateDock(record) {
         const { container, dock, dash, isHorizontal } = record;
 
-        // Destroy existing stack items & separator cleanly
-        for (const item of record.items)
-            item.destroy();
-        record.items = [];
+        if (record.repositionIdleId) {
+            GLib.source_remove(record.repositionIdleId);
+            record.repositionIdleId = 0;
+        }
 
-        if (record.separator) {
-            record.separator.destroy();
-            record.separator = null;
+        // Destroy existing stack items & separator cleanly (from container or dash._box)
+        record.repositioning = true;
+        try {
+            for (const item of record.items)
+                item.destroy();
+            record.items = [];
+
+            if (record.separator) {
+                record.separator.destroy();
+                record.separator = null;
+            }
+        } finally {
+            record.repositioning = false;
         }
 
         const models = this._getModels();
@@ -182,22 +266,42 @@ export class DockBridge {
             return;
         }
 
-        container.show();
-
         const placement = this._settings.get_string('dock-placement');
         const showSeparator = this._settings.get_boolean('show-separator');
         const iconSize = dash.iconSize || 48;
 
-        const createSeparator = () => {
-            const sep = new St.Widget({
-                style_class: 'dash-separator gstack-separator',
-                x_align: Clutter.ActorAlign.CENTER,
-                y_align: Clutter.ActorAlign.CENTER,
-                width: isHorizontal ? 1 : iconSize,
-                height: isHorizontal ? iconSize : 1,
-            });
-            return sep;
-        };
+        const createSeparator = () => new St.Widget({
+            style_class: 'dash-separator gstack-separator',
+            x_align: Clutter.ActorAlign.CENTER,
+            y_align: Clutter.ActorAlign.CENTER,
+            width: isHorizontal ? 1 : iconSize,
+            height: isHorizontal ? iconSize : 1,
+        });
+
+        if (placement === 'before-trash') {
+            container.hide();
+
+            if (showSeparator)
+                record.separator = createSeparator();
+
+            for (const model of models) {
+                const item = new StackDockItem({
+                    model,
+                    settings: this._settings,
+                    thumbnailCache: this._thumbnailCache,
+                    popupController: this._popupController,
+                    dock,
+                    iconSize,
+                    onOpenPreferences: this._onOpenPreferences,
+                });
+                record.items.push(item);
+            }
+
+            this._syncBeforeTrashPosition(record);
+            return;
+        }
+
+        container.show();
 
         if (showSeparator && placement !== 'start') {
             record.separator = createSeparator();
@@ -221,6 +325,86 @@ export class DockBridge {
         if (showSeparator && placement === 'start') {
             record.separator = createSeparator();
             container.add_child(record.separator);
+        }
+    }
+
+    /**
+     * Places the stack separator and items directly inside dash._box immediately
+     * before Dash to Dock's Trash icon (or at the end of dash._box if Trash is
+     * hidden), avoiding a duplicate separator right after dash._separator.
+     */
+    _syncBeforeTrashPosition(record) {
+        if (this._destroyed || this._settings.get_string('dock-placement') !== 'before-trash')
+            return;
+
+        const { dash } = record;
+        const box = dash?._box;
+        if (!box || box.is_destroyed?.())
+            return;
+
+        const ownActors = record.separator
+            ? [record.separator, ...record.items]
+            : [...record.items];
+        if (ownActors.length === 0)
+            return;
+
+        const trashActor = this._findTrashContainer(dash);
+
+        record.repositioning = true;
+        try {
+            // Check if every actor is already attached to dash._box in exact position
+            const children = box.get_children();
+            const targetStart = trashActor
+                ? children.indexOf(trashActor) - ownActors.length
+                : children.length - ownActors.length;
+
+            let alreadyAligned = targetStart >= 0;
+            if (alreadyAligned) {
+                for (let i = 0; i < ownActors.length; i++) {
+                    if (children[targetStart + i] !== ownActors[i]) {
+                        alreadyAligned = false;
+                        break;
+                    }
+                }
+            }
+
+            if (!alreadyAligned) {
+                for (const actor of ownActors) {
+                    const parent = actor.get_parent();
+                    if (parent !== box) {
+                        parent?.remove_child(actor);
+                        if (trashActor)
+                            box.insert_child_below(actor, trashActor);
+                        else
+                            box.add_child(actor);
+                    } else if (trashActor) {
+                        box.set_child_below_sibling(actor, trashActor);
+                    } else {
+                        box.set_child_above_sibling(actor, null);
+                    }
+                }
+            }
+
+            // Avoid rendering two adjacent separators when Dash to Dock's own
+            // separator sits immediately before our stacks (e.g. Favorites | Stacks Trash)
+            if (record.separator) {
+                const updatedChildren = box.get_children();
+                const firstIdx = updatedChildren.indexOf(ownActors[0]);
+                let prevVisible = null;
+                for (let i = firstIdx - 1; i >= 0; i--) {
+                    const c = updatedChildren[i];
+                    if (!c.visible || c.animatingOut)
+                        continue;
+                    prevVisible = c;
+                    break;
+                }
+                const shouldShowSep = !!prevVisible &&
+                    prevVisible !== dash._separator &&
+                    !prevVisible.has_style_class_name?.('dash-separator');
+                record.separator.visible = shouldShowSep;
+            }
+        } finally {
+            record.repositioning = false;
         }
     }
 
@@ -267,6 +451,11 @@ export class DockBridge {
 
         this._attachedDocks.delete(dock);
 
+        if (record.repositionIdleId) {
+            GLib.source_remove(record.repositionIdleId);
+            record.repositionIdleId = 0;
+        }
+
         if (!dockAlreadyDestroying) {
             if (record.dockDestroyId) {
                 try {
@@ -282,34 +471,48 @@ export class DockBridge {
                     // Ignore
                 }
             }
-            for (const item of record.items) {
+            for (const id of record.boxSignals) {
                 try {
-                    if (!item.is_destroyed?.())
-                        item.destroy();
+                    record.dash?._box?.disconnect(id);
                 } catch (_e) {
                     // Ignore
                 }
             }
-            if (record.separator) {
-                try {
-                    if (!record.separator.is_destroyed?.())
-                        record.separator.destroy();
-                } catch (_e) {
-                    // Ignore
+            record.repositioning = true;
+            try {
+                for (const item of record.items) {
+                    try {
+                        if (!item.is_destroyed?.())
+                            item.destroy();
+                    } catch (_e) {
+                        // Ignore
+                    }
                 }
-            }
-            if (record.container) {
-                try {
-                    if (!record.container.is_destroyed?.())
-                        record.container.destroy();
-                } catch (_e) {
-                    // Ignore
+                if (record.separator) {
+                    try {
+                        if (!record.separator.is_destroyed?.())
+                            record.separator.destroy();
+                    } catch (_e) {
+                        // Ignore
+                    }
                 }
+                if (record.container) {
+                    try {
+                        if (!record.container.is_destroyed?.())
+                            record.container.destroy();
+                    } catch (_e) {
+                        // Ignore
+                    }
+                }
+            } finally {
+                record.repositioning = false;
             }
         }
 
         record.items = [];
         record.separator = null;
+        record.dashSignals = [];
+        record.boxSignals = [];
     }
 
     destroy() {

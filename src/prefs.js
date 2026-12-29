@@ -453,16 +453,23 @@ export default class GStacksPreferences extends ExtensionPreferences {
             title: _('Dash to Dock Integration'),
         });
 
+        const placementValues = ['end', 'before-trash', 'start'];
+        const currentPlacement = settings.get_string('dock-placement');
         const placementRow = new Adw.ComboRow({
             title: _('Position in Dock'),
-            subtitle: _('Place folder stacks at the end (macOS style) or at the start of the dock'),
+            subtitle: _('Place folder stacks at the end, before the Trash (macOS style), or at the start of the dock'),
             model: new Gtk.StringList({
-                strings: [_('End (After Apps)'), _('Start (Before Apps)')],
+                strings: [
+                    _('End (After Apps)'),
+                    _('Before Trash (macOS Style)'),
+                    _('Start (Before Apps)'),
+                ],
             }),
-            selected: settings.get_string('dock-placement') === 'start' ? 1 : 0,
+            selected: Math.max(0, placementValues.indexOf(currentPlacement)),
         });
         placementRow.connect('notify::selected', () => {
-            settings.set_string('dock-placement', placementRow.get_selected() === 1 ? 'start' : 'end');
+            const val = placementValues[placementRow.get_selected()] ?? 'end';
+            settings.set_string('dock-placement', val);
         });
         dockGroup.add(placementRow);
 
