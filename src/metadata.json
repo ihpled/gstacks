@@ -1,6 +1,6 @@
 {
   "name": "GStacks",
-  "description": "macOS-style Stacks for GNOME Dash to Dock / Ubuntu Dock. Pin folders directly to your dock with live Fan, Grid, and List views, stacked folder preview icons, async thumbnails, Quick Look, Drag & Drop, and subfolder browsing.\n\nRequires Dash to Dock or Ubuntu Dock. An optional Nautilus companion extension for Files drag & drop and context menus is available on the project's GitHub page.",
+  "description": "macOS-style Stacks for GNOME Dash to Dock / Ubuntu Dock. Pin folders directly to your dock with live Fan, Grid, and List views, stacked folder preview icons, async thumbnails, Quick Look, Drag & Drop, and subfolder browsing.\n\nRequires Dash to Dock or Ubuntu Dock. Uses the system clipboard only to copy a file or folder path when you select \"Copy Path\" from an item's context menu. An optional Nautilus companion extension for Files drag & drop and context menus is available on the project's GitHub page.",
   "uuid": "gstacks@mcast.gnomext.com",
   "gettext-domain": "gstacks",
   "donations": {

@@ -310,11 +310,32 @@ class BoxedStackPopup {
         this._cancellable = null;
         this._entryPopover = null;
         this._closed = false;
-        this._immediateDestroy = false;
         this._destroyIdleId = 0;
-        this._pendingDestroyMenu = null;
         this._notifiedDock = false;
         this._unsubModel = null;
+
+        this._menu = null;
+        this._menuManager = null;
+        this._rootBox = null;
+        this._header = null;
+        this._backBtn = null;
+        this._titleLabel = null;
+        this._searchToggleBtn = null;
+        this._searchBar = null;
+        this._searchEntry = null;
+        this._scrollView = null;
+        this._contentBox = null;
+        this._footerBtn = null;
+        this._footerLabel = null;
+
+        this._backBtnClickedId = 0;
+        this._searchToggleClickedId = 0;
+        this._searchTextChangedId = 0;
+        this._searchActivateId = 0;
+        this._footerBtnClickedId = 0;
+        this._menuButtonPressId = 0;
+        this._menuKeyPressId = 0;
+        this._menuOpenStateId = 0;
 
         this._buildMenu();
     }
@@ -374,7 +395,7 @@ class BoxedStackPopup {
                 icon_size: 16,
             }),
         });
-        this._backBtn.connect('clicked', () => this._navigateUp());
+        this._backBtnClickedId = this._backBtn.connect('clicked', () => this._navigateUp());
         this._header.add_child(this._backBtn);
 
         this._titleLabel = new St.Label({
@@ -395,7 +416,7 @@ class BoxedStackPopup {
                 icon_size: 14,
             }),
         });
-        this._searchToggleBtn.connect('clicked', () => {
+        this._searchToggleClickedId = this._searchToggleBtn.connect('clicked', () => {
             if (this._searchBar.visible)
                 this._hideSearchBar();
             else
@@ -463,14 +484,14 @@ class BoxedStackPopup {
             can_focus: true,
             x_expand: true,
         });
-        this._searchEntry.clutter_text.connect('text-changed', () => {
+        this._searchTextChangedId = this._searchEntry.clutter_text.connect('text-changed', () => {
             const nextText = this._searchEntry.get_text().trim();
             if (nextText !== this._filterText) {
                 this._filterText = nextText;
                 this._renderFilteredEntries();
             }
         });
-        this._searchEntry.clutter_text.connect('activate', () => {
+        this._searchActivateId = this._searchEntry.clutter_text.connect('activate', () => {
             this._activateSelected();
         });
 
@@ -519,14 +540,14 @@ class BoxedStackPopup {
             x_align: Clutter.ActorAlign.CENTER,
         });
         this._footerBtn.set_child(this._footerLabel);
-        this._footerBtn.connect('clicked', () => {
+        this._footerBtnClickedId = this._footerBtn.connect('clicked', () => {
             openFolderInFiles(this._currentPath);
             this.close();
         });
         this._rootBox.add_child(this._footerBtn);
 
         // Dismiss entry context popover when clicking inside popup
-        this._menu.actor.connect('button-press-event', (_actor, event) => {
+        this._menuButtonPressId = this._menu.actor.connect('button-press-event', (_actor, event) => {
             if (this._entryPopover) {
                 const target = getEventActor(event);
                 if (!target || !this._entryPopover.containsActor(target))
@@ -536,11 +557,11 @@ class BoxedStackPopup {
         });
 
         // Keyboard navigation, Quick Look (Space), Ctrl+F, and type-ahead filter
-        this._menu.actor.connect('key-press-event', (_actor, event) => {
+        this._menuKeyPressId = this._menu.actor.connect('key-press-event', (_actor, event) => {
             return this._handleKeyPress(event);
         });
 
-        this._menu.connect('open-state-changed', (_m, isOpen) => {
+        this._menuOpenStateId = this._menu.connect('open-state-changed', (_m, isOpen) => {
             if (isOpen) {
                 if (!this._notifiedDock) {
                     this._notifiedDock = true;
@@ -716,15 +737,53 @@ class BoxedStackPopup {
     close(animate = true) {
         if (this._closed) {
             if (!animate)
-                this.forceCleanup();
+                this.destroy();
             return;
         }
-        this._immediateDestroy = !animate;
+        if (!animate) {
+            this.destroy();
+            return;
+        }
         this._dismissEntryPopover();
         if (this._menu?.isOpen) {
-            this._menu.close(animate ? BoxPointer.PopupAnimation.FULL : BoxPointer.PopupAnimation.NONE);
+            this._menu.close(BoxPointer.PopupAnimation.FULL);
         } else {
-            this._handleClosed(!animate);
+            this._handleClosed(false);
+        }
+    }
+
+    _disconnectSignals() {
+        if (this._backBtn && this._backBtnClickedId) {
+            this._backBtn.disconnect(this._backBtnClickedId);
+            this._backBtnClickedId = 0;
+        }
+        if (this._searchToggleBtn && this._searchToggleClickedId) {
+            this._searchToggleBtn.disconnect(this._searchToggleClickedId);
+            this._searchToggleClickedId = 0;
+        }
+        if (this._searchEntry && this._searchTextChangedId) {
+            this._searchEntry.clutter_text.disconnect(this._searchTextChangedId);
+            this._searchTextChangedId = 0;
+        }
+        if (this._searchEntry && this._searchActivateId) {
+            this._searchEntry.clutter_text.disconnect(this._searchActivateId);
+            this._searchActivateId = 0;
+        }
+        if (this._footerBtn && this._footerBtnClickedId) {
+            this._footerBtn.disconnect(this._footerBtnClickedId);
+            this._footerBtnClickedId = 0;
+        }
+        if (this._menu?.actor && this._menuButtonPressId) {
+            this._menu.actor.disconnect(this._menuButtonPressId);
+            this._menuButtonPressId = 0;
+        }
+        if (this._menu?.actor && this._menuKeyPressId) {
+            this._menu.actor.disconnect(this._menuKeyPressId);
+            this._menuKeyPressId = 0;
+        }
+        if (this._menu && this._menuOpenStateId) {
+            this._menu.disconnect(this._menuOpenStateId);
+            this._menuOpenStateId = 0;
         }
     }
 
@@ -733,6 +792,7 @@ class BoxedStackPopup {
             return;
         this._closed = true;
 
+        this._disconnectSignals();
         this._dismissEntryPopover();
         if (this._cancellable) {
             this._cancellable.cancel();
@@ -750,52 +810,156 @@ class BoxedStackPopup {
             this._stackItem.dock?.dash?.emit('menu-closed');
         }
 
-        const menu = this._menu;
-        this._menu = null;
-        this._menuManager = null;
-
         this._onClosed?.(this);
 
-        if (menu) {
-            if (immediate || this._immediateDestroy) {
-                try {
-                    menu.destroy();
-                } catch (_e) {
-                    // Ignore
-                }
+        if (this._menu) {
+            if (immediate) {
+                this._destroyWidgets();
             } else {
-                this._pendingDestroyMenu = menu;
                 this._onPendingDestroy?.(this);
                 this._destroyIdleId = GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
                     this._destroyIdleId = 0;
-                    const pending = this._pendingDestroyMenu;
-                    this._pendingDestroyMenu = null;
-                    this._onPendingDestroyDone?.(this);
-                    try {
-                        pending?.destroy();
-                    } catch (_e) {
-                        // Ignore
-                    }
+                    this._destroyWidgets();
                     return GLib.SOURCE_REMOVE;
                 });
             }
+        } else {
+            this._destroyWidgets();
         }
     }
 
-    forceCleanup() {
+    _destroyWidgets() {
+        this._disconnectSignals();
+        this._onPendingDestroyDone?.(this);
+
+        if (this._menuManager && this._menu) {
+            try {
+                this._menuManager.removeMenu(this._menu);
+            } catch (_e) {
+                // Ignore
+            }
+        }
+        this._menuManager = null;
+
+        if (this._backBtn) {
+            try {
+                this._backBtn.destroy();
+            } catch (_e) {
+                // Ignore
+            }
+            this._backBtn = null;
+        }
+        if (this._titleLabel) {
+            try {
+                this._titleLabel.destroy();
+            } catch (_e) {
+                // Ignore
+            }
+            this._titleLabel = null;
+        }
+        if (this._searchToggleBtn) {
+            try {
+                this._searchToggleBtn.destroy();
+            } catch (_e) {
+                // Ignore
+            }
+            this._searchToggleBtn = null;
+        }
+        if (this._header) {
+            try {
+                this._header.destroy();
+            } catch (_e) {
+                // Ignore
+            }
+            this._header = null;
+        }
+        if (this._searchEntry) {
+            try {
+                this._searchEntry.destroy();
+            } catch (_e) {
+                // Ignore
+            }
+            this._searchEntry = null;
+        }
+        if (this._searchBar) {
+            try {
+                this._searchBar.destroy();
+            } catch (_e) {
+                // Ignore
+            }
+            this._searchBar = null;
+        }
+        if (this._contentBox) {
+            try {
+                this._contentBox.destroy();
+            } catch (_e) {
+                // Ignore
+            }
+            this._contentBox = null;
+        }
+        if (this._scrollView) {
+            try {
+                this._scrollView.destroy();
+            } catch (_e) {
+                // Ignore
+            }
+            this._scrollView = null;
+        }
+        if (this._footerLabel) {
+            try {
+                this._footerLabel.destroy();
+            } catch (_e) {
+                // Ignore
+            }
+            this._footerLabel = null;
+        }
+        if (this._footerBtn) {
+            try {
+                this._footerBtn.destroy();
+            } catch (_e) {
+                // Ignore
+            }
+            this._footerBtn = null;
+        }
+        if (this._rootBox) {
+            try {
+                this._rootBox.destroy();
+            } catch (_e) {
+                // Ignore
+            }
+            this._rootBox = null;
+        }
+        if (this._menu) {
+            try {
+                this._menu.destroy();
+            } catch (_e) {
+                // Ignore
+            }
+            this._menu = null;
+        }
+
+        this._renderedItems = [];
+        this._allEntries = [];
+    }
+
+    destroy() {
         if (this._destroyIdleId) {
             GLib.Source.remove(this._destroyIdleId);
             this._destroyIdleId = 0;
         }
-        if (this._pendingDestroyMenu) {
-            const pending = this._pendingDestroyMenu;
-            this._pendingDestroyMenu = null;
-            this._onPendingDestroyDone?.(this);
-            try {
-                pending.destroy();
-            } catch (_e) {
-                // Ignore
+        if (!this._closed) {
+            this._dismissEntryPopover();
+            if (this._menu?.isOpen) {
+                this._disconnectSignals();
+                try {
+                    this._menu.close(BoxPointer.PopupAnimation.NONE);
+                } catch (_e) {
+                    // Ignore
+                }
             }
+            this._handleClosed(true);
+        } else {
+            this._destroyWidgets();
         }
     }
 
@@ -1890,6 +2054,10 @@ class FanStackPopup {
 
         this._onClosed?.(this);
     }
+
+    destroy() {
+        this.close(false);
+    }
 }
 
 /**
@@ -2408,11 +2576,10 @@ export class StackPopupController {
             const popup = this._activePopup;
             this._activePopup = null;
             this._activeItem = null;
-            popup.close(false);
-            popup.forceCleanup?.();
+            popup.destroy();
         }
         for (const pending of Array.from(this._pendingDestroyPopups))
-            pending.forceCleanup?.();
+            pending.destroy();
         this._pendingDestroyPopups.clear();
         this._warmedIconKeys.clear();
         cleanupQuickLook();

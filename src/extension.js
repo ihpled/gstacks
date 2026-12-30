@@ -17,7 +17,7 @@ export default class GStacksExtension extends Extension {
         this._settings = this.getSettings();
         this._models = new Map(); // id -> FolderModel
         this._modelPreloadUnsubs = new Map(); // id -> unsubFn
-        this._orderedModels = null;
+        this._orderedModels = [];
         this._preloadTimerId = 0;
 
         this._thumbnailCache = new ThumbnailCache();
@@ -30,7 +30,7 @@ export default class GStacksExtension extends Extension {
 
         this._dockBridge = new DockBridge({
             settings: this._settings,
-            getModels: () => this._orderedModels,
+            getModels: () => this._orderedModels ?? [],
             thumbnailCache: this._thumbnailCache,
             popupController: this._popupController,
             onOpenPreferences: () => this.openPreferences(),
@@ -68,7 +68,8 @@ export default class GStacksExtension extends Extension {
         }
         this._preloadTimerId = GLib.timeout_add(GLib.PRIORITY_LOW, delayMs, () => {
             this._preloadTimerId = 0;
-            this._popupController?.preloadModels?.(this._orderedModels);
+            if (this._orderedModels)
+                this._popupController?.preloadModels?.(this._orderedModels);
             return GLib.SOURCE_REMOVE;
         });
     }
@@ -80,7 +81,7 @@ export default class GStacksExtension extends Extension {
     _syncModelsFromSettings() {
         const configs = loadStacks(this._settings, true);
         const newIds = configs.map(c => c.id);
-        const oldIds = this._orderedModels.map(m => m.config.id);
+        const oldIds = (this._orderedModels ?? []).map(m => m.config.id);
 
         const nextModels = new Map();
         const ordered = [];
